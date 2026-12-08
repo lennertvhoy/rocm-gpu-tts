@@ -40,7 +40,7 @@ source ~/.local/share/rocm-gpu-tts/venv/bin/activate
 # Install PyTorch for AMD ROCm (adjust index URL for your ROCm version or use CUDA wheels)
 pip install torch torchaudio --index-url https://download.pytorch.org/whl/rocm7.2
 
-# Install rocm-gpu-tts with daemon dependencies
+# Install rocm-gpu-tts with daemon dependencies (use `pip install ".[daemon]"` if you plan to move or delete the clone)
 pip install -e ".[daemon]"
 ```
 
@@ -66,10 +66,20 @@ systemctl --user enable --now rocm-gpu-tts.socket
 
 ### 4. Speak and render
 
+With the Step 1 venv active, `gpu-tts` and `tts-render` are on `PATH` (while `./bin/say` lives in this repo). To call `say`, `gpu-tts`, and `tts-render` from any shell without activating the venv (~20 ms stdlib-only startup), symlink the wrappers into `~/.local/bin` (ensure `~/.local/bin` is on your `PATH`):
+
+```bash
+# Optional: expose say, gpu-tts, and tts-render on PATH outside the venv
+mkdir -p ~/.local/bin
+ln -sf "$PWD/bin/say" "$PWD/bin/gpu-tts" "$PWD/bin/tts-render" ~/.local/bin/
+```
+
+If you skip the symlinks above, invoke `./bin/say`, `./bin/gpu-tts`, and `./bin/tts-render` from the repository root (or activate `~/.local/share/rocm-gpu-tts/venv/bin/activate` for `gpu-tts` / `tts-render`):
+
 ```bash
 # Live speech (thin client, interrupts previous utterance)
-./bin/say "Build finished. All 42 tests passed."
-./bin/say --lang nl --voice nl-female "Goedemorgen."
+say "Build finished. All 42 tests passed."
+say --lang nl --voice nl-female "Goedemorgen."
 gpu-tts speak --no-play "Synthesize only and print latency JSON."
 
 # Daemon lifecycle & diagnostics
@@ -156,9 +166,12 @@ VoxCPM2 defaults to an 8192-position static KV cache, where an fp32 batched GEMM
 
 ## Development & verification
 
-Pure-Python unit tests require only `num2words>=0.5.13` (no GPU, PyTorch, or model weights):
+Pure-Python unit tests require only `num2words>=0.5.13` (no GPU, PyTorch, or model weights). Run them inside the Step 1 venv or any environment with `num2words` installed:
 
 ```bash
+# Activate the Step 1 venv (or a test venv with `pip install num2words`)
+source ~/.local/share/rocm-gpu-tts/venv/bin/activate
+
 # Pure-Python unit tests (18 tests)
 python3 -B -m unittest discover -s tests -v
 

@@ -9,9 +9,11 @@ StartLimitBurst=30
 Type=simple
 # Keep TorchInductor/Triton/temp render directories off small tmpfs /tmp
 ExecStartPre=/usr/bin/mkdir -p %h/.local/share/rocm-gpu-tts/cache/tmp %h/.local/share/rocm-gpu-tts/cache/torchinductor %h/.local/share/rocm-gpu-tts/cache/triton
+# Assumes Quickstart Step 1 installed `gpu_tts` into this venv (`pip install -e ".[daemon]"` or `pip install ".[daemon]"`).
+# If running from a manual copy without installing into the venv, uncomment:
+# Environment=PYTHONPATH=%h/.local/share/rocm-gpu-tts/src
 ExecStart=%h/.local/share/rocm-gpu-tts/venv/bin/python -m gpu_tts.daemon
 Environment=ROCM_GPU_TTS_HOME=%h/.local/share/rocm-gpu-tts
-Environment=PYTHONPATH=%h/.local/share/rocm-gpu-tts/src
 Environment=HF_HOME=%h/.local/share/rocm-gpu-tts/hf
 Environment=TMPDIR=%h/.local/share/rocm-gpu-tts/cache/tmp
 Environment=TORCHINDUCTOR_CACHE_DIR=%h/.local/share/rocm-gpu-tts/cache/torchinductor
