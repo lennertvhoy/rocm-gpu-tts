@@ -1,0 +1,11 @@
+[Unit]
+Description=rocm-gpu-tts socket (local GPU text-to-speech, starts on first use)
+
+[Socket]
+ListenStream=%t/rocm-gpu-tts.sock
+SocketMode=0600
+TriggerLimitIntervalSec=10
+TriggerLimitBurst=100
+
+[Install]
+WantedBy=sockets.target

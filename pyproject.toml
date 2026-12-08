@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rocm-gpu-tts"
+version = "0.1.0"
+description = "Socket-activated AMD ROCm local neural TTS daemon (VoxCPM2) with SpeechML, Dutch/English normalization, and chaptered audio rendering"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+authors = [
+  { name = "Lennert Van Hoyweghen" },
+]
+keywords = ["tts", "rocm", "amd", "voxcpm", "speechml", "ssml", "systemd", "pipewire"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Multimedia :: Sound/Audio :: Speech",
+]
+dependencies = [
+  "num2words>=0.5.13",
+]
+
+[project.optional-dependencies]
+daemon = [
+  "numpy>=1.26",
+  "voxcpm>=2.0.0",
+]
+edge = [
+  "edge-tts>=6.1",
+]
+eval = [
+  "soundfile>=0.12",
+  "torchaudio>=2.4",
+  "transformers>=4.46",
+  "jiwer>=3.0",
+]
+
+[project.scripts]
+gpu-tts = "gpu_tts.cli:main"
+rocm-gpu-tts = "gpu_tts.cli:main"
+tts-render = "gpu_tts.cli:main_render"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]

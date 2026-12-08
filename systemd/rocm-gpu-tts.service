@@ -1,0 +1,33 @@
+[Unit]
+Description=rocm-gpu-tts daemon (VoxCPM2 on GPU; exits when idle)
+Requires=rocm-gpu-tts.socket
+After=rocm-gpu-tts.socket
+StartLimitIntervalSec=60
+StartLimitBurst=30
+
+[Service]
+Type=simple
+# Keep TorchInductor/Triton/temp render directories off small tmpfs /tmp
+ExecStartPre=/usr/bin/mkdir -p %h/.local/share/rocm-gpu-tts/cache/tmp %h/.local/share/rocm-gpu-tts/cache/torchinductor %h/.local/share/rocm-gpu-tts/cache/triton
+ExecStart=%h/.local/share/rocm-gpu-tts/venv/bin/python -m gpu_tts.daemon
+Environment=ROCM_GPU_TTS_HOME=%h/.local/share/rocm-gpu-tts
+Environment=PYTHONPATH=%h/.local/share/rocm-gpu-tts/src
+Environment=HF_HOME=%h/.local/share/rocm-gpu-tts/hf
+Environment=TMPDIR=%h/.local/share/rocm-gpu-tts/cache/tmp
+Environment=TORCHINDUCTOR_CACHE_DIR=%h/.local/share/rocm-gpu-tts/cache/torchinductor
+Environment=TRITON_CACHE_DIR=%h/.local/share/rocm-gpu-tts/cache/triton
+Environment=HF_HUB_OFFLINE=1
+Environment=TRANSFORMERS_OFFLINE=1
+Environment=HF_HUB_DISABLE_TELEMETRY=1
+# AMD ROCm tuning: avoid 60s MIOpen first-shape stalls and enable AOTriton attention
+Environment=MIOPEN_FIND_MODE=FAST
+Environment=TORCH_ROCM_AOTRITON_ENABLE_EXPERIMENTAL=1
+Environment=PYTHONUNBUFFERED=1
+Environment=TORCHINDUCTOR_COMPILE_THREADS=1
+Nice=5
+# Avoid low MemoryHigh throttling during model load; enforce a hard ceiling instead
+MemoryHigh=infinity
+MemoryMax=12G
+OOMPolicy=stop
+TimeoutStartSec=600
+Restart=no

@@ -1,0 +1,14 @@
+# Core pure-Python dependencies (used by SpeechML / Dutch & English normalizer)
+num2words>=0.5.13
+
+# Daemon dependencies (install PyTorch for AMD ROCm separately, e.g.:
+#   pip install torch torchaudio --index-url https://download.pytorch.org/whl/rocm7.2
+# or CUDA wheels for NVIDIA GPUs)
+numpy>=1.26
+voxcpm>=2.0.0
+
+# Optional live fallback & evaluation dependencies:
+# edge-tts>=6.1
+# soundfile>=0.12
+# transformers>=4.46
+# jiwer>=3.0

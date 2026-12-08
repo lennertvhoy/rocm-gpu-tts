@@ -1,0 +1,22 @@
+{
+ "nl": [
+  "Een kwantumcomputer is geen snellere computer. Hij rekent met golven, en laat foute antwoorden elkaar uitdoven.",
+  "Zet je er een derde filter tussen, schuin op vijfenveertig graden, dan komt er toch licht door: twaalf komma vijf procent.",
+  "Amplitudes tellen eerst op, pas daarna kwadrateer je. Een half plus min een half is nul.",
+  "Vanaf tweehonderdzesenzestig kjoebits zijn het meer getallen dan er atomen in het waarneembare heelal zijn.",
+  "Google meldt in december tweeduizend vierentwintig een chip met honderdvijf kjoebits. Dat is onder de drempel.",
+  "Breekpunt: klassiek licht doet dit ook. Het kwantumdeel zit in het enkele foton.",
+  "Je antwoord is gedeeltelijk goed. Het eerste deel klopt, maar je vergat te zeggen waarom de rest uitdooft.",
+  "Correct. Het kernpunt is dat de poort omkeerbaar is en de lengte van de vector op één houdt.",
+  "De Nobelprijs voor natuurkunde van tweeduizend vijfentwintig ging naar Clarke, Devoret en Martinis.",
+  "Wie ertussen meet, verliest het effect. Duizend keer herhaald krijg je ongeveer vijfhonderd keer nul en vijfhonderd keer één."
+ ],
+ "en": [
+  "The build finished, but two tests failed. I will look at the first failure now.",
+  "Correct. The key point is that the gate is reversible and keeps the vector length at one.",
+  "Your answer is partly right. You named the cause, but you missed why the retry made it worse.",
+  "I changed three files and ran the test suite. All forty two tests pass.",
+  "Heads up: the deployment needs a restart, and I did not do that without asking you first.",
+  "A quantum computer does not try every answer at once. It makes wrong answers cancel each other out."
+ ]
+}

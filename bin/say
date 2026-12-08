@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# say — fire-and-forget live speech wrapper for rocm-gpu-tts.
+#
+# Usage:
+#   say "text to speak"              # speak text in the background (interrupts previous utterance)
+#   echo "text" | say                # speak piped text
+#   say --lang nl "goedemorgen"      # force Dutch or English (default: auto-detect)
+#   say --voice nl-female "..."      # choose a stored voice (or an Edge voice name)
+#   say --engine gpu "..."           # gpu | edge | piper | auto
+#   say --raw "text"                 # keep fenced code blocks instead of stripping them
+#   say --no-play "text"             # synthesize without playing; prints JSON summary
+#
+# Environment variables: SAY_VOICE, SAY_ENGINE, SAY_LANG.
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+if [[ -x "$SCRIPT_DIR/gpu-tts" ]]; then
+    GPU_TTS="$SCRIPT_DIR/gpu-tts"
+else
+    GPU_TTS="gpu-tts"
+fi
+
+VOICE="${SAY_VOICE:-}"
+ENGINE="${SAY_ENGINE:-}"
+LANG_OPT="${SAY_LANG:-}"
+RAW=0
+NOPLAY=0
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --voice)   VOICE="$2"; shift 2 ;;
+        --lang)    LANG_OPT="$2"; shift 2 ;;
+        --engine)  ENGINE="$2"; shift 2 ;;
+        --raw)     RAW=1; shift ;;
+        --no-play) NOPLAY=1; shift ;;
+        --)        shift; break ;;
+        *)         break ;;
+    esac
+done
+
+if [[ $# -gt 0 ]]; then TEXT="$*"; else TEXT="$(cat)"; fi
+[[ -z "${TEXT//[[:space:]]/}" ]] && exit 0
+
+ARGS=(speak -)
+[[ -n "$VOICE" ]] && ARGS+=(--voice "$VOICE")
+[[ -n "$ENGINE" ]] && ARGS+=(--engine "$ENGINE")
+[[ -n "$LANG_OPT" ]] && ARGS+=(--lang "$LANG_OPT")
+(( RAW == 1 )) && ARGS+=(--raw-text)
+
+# Sweep orphaned Edge temporary files in XDG_RUNTIME_DIR
+RUN_DIR="${XDG_RUNTIME_DIR:-/tmp}"
+find "$RUN_DIR" -maxdepth 1 -name "rocm-gpu-tts-edge-*.mp3" -mmin +30 -delete 2>/dev/null || true
+
+if (( NOPLAY == 1 )); then
+    printf '%s' "$TEXT" | "$GPU_TTS" "${ARGS[@]}" --no-play
+else
+    printf '%s' "$TEXT" | setsid -f "$GPU_TTS" "${ARGS[@]}" >/dev/null 2>&1 || true
+fi

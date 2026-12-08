@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+
+# Virtual environments & caches
+venv/
+.venv/
+hf/
+cache/
+
+# Audio outputs, generated voice clips & evaluation dumps
+*.wav
+*.mp3
+*.m4a
+*.ogg
+*.opus
+*.flac
+voices/candidates/
+eval/out/
+
+# Local config, logs & secrets
+.env
+.env.*
+!.env.example
+*.log
+
+# Local agent / editor state
+.opencode/
+.claude/
+.gemini/
+.codex/
+*.swp
+*.bak
+*~
