@@ -1,10 +1,10 @@
 # rocm-gpu-tts
 
-A socket-activated local neural text-to-speech daemon for Linux (AMD ROCm / CUDA) powered by **OpenBMB VoxCPM2 (2B, 48 kHz)**, paired with a ~20 ms stdlib-only CLI client, a **SpeechML** markup & Dutch/English normalizer, chaptered long-form audio rendering (`tts-render`), and a RAM/VRAM admission guard.
+Local neural text-to-speech on Linux creates an awkward trade-off: keeping a multi-gigabyte model resident burns 8 to 10 GiB of GPU VRAM all day, while loading it from scratch on every command adds a 40-second cold start. `rocm-gpu-tts` resolves this with a `systemd` socket-activated daemon for **OpenBMB VoxCPM2 (2B, 48 kHz)** on AMD ROCm or CUDA, paired with a ~20 ms stdlib-only CLI client, a **SpeechML** Dutch/English normalizer, chaptered long-form rendering (`tts-render`), and a RAM/VRAM admission guard that unloads the model automatically when idle or when the GPU is needed elsewhere.
 
 ## Highlights
 
-- **Fast local neural TTS on AMD ROCm:** ~0.4 RTF (2.5× faster than real time) and **0.1–0.35 s time-to-first-audio** streaming on an AMD Radeon RX 7800 XT (16 GB, `gfx1101`), achieved by resizing VoxCPM2's static KV cache from 8192 to 1024 positions (~2.6× speedup).
+- **Fast local neural TTS on AMD ROCm:** ~0.4 RTF (real-time factor: synthesis time divided by audio length, so 0.4 is 2.5× faster than real time) and **0.1–0.35 s time-to-first-audio** streaming on an AMD Radeon RX 7800 XT (16 GB, `gfx1101`), achieved by resizing VoxCPM2's static KV cache (the key-value attention cache held in VRAM during generation) from 8192 to 1024 positions (~2.6× speedup).
 - **Thin stdlib client + systemd socket activation:** `gpu-tts speak` starts in ~20 ms without importing PyTorch. The GPU daemon loads on demand via `systemd` user socket activation and unloads automatically after an idle timeout (default 20 min) to free ~8–10 GiB VRAM.
 - **Interactive pre-emption:** Live speech pre-empts long-running `tts-render` batch jobs at chunk granularity (~0.15 s latency) and resumes the batch render automatically afterwards.
 - **Configurable fallback chain:** Supports `gpu → edge → piper` (or `edge → gpu → piper`) so speech stays responsive while the model warms up, when offline, or when VRAM is busy.
@@ -149,7 +149,7 @@ Measured on AMD Radeon RX 7800 XT (`gfx1101`, 16 GB VRAM), ROCm 7.2, PyTorch 2.1
 
 VoxCPM2 defaults to an 8192-position static KV cache, where an fp32 batched GEMM over the full cache takes ~32% of step time (RTF ~1.0). Resizing both LMs to `daemon.kv_cache = 1024` (with `MIOPEN_FIND_MODE=FAST` and `TORCH_ROCM_AOTRITON_ENABLE_EXPERIMENTAL=1`) drops RTF to **0.38–0.42** (~2.6× faster) while still supporting up to ~60 s per chunk.
 
-| Engine (Whisper `large-v3-turbo` WER, 64 sentences: 40 NL + 24 EN) | Dutch WER | English WER |
+| Engine (Whisper `large-v3-turbo` WER [word error rate, lower is better], 64 sentences: 40 NL + 24 EN) | Dutch WER | English WER |
 |---|---|---|
 | Cloud Edge (`nl-BE-ArnaudNeural` / `en-US-AndrewMultilingualNeural`) | 9.0 % | 1.7 % |
 | **rocm-gpu-tts (VoxCPM2, reference + continuation prompt cache)** | **8.6 %** | **1.2 %** |
@@ -162,7 +162,7 @@ VoxCPM2 defaults to an 8192-position static KV cache, where an fp32 batched GEMM
 - **VRAM & cold-start cost:** VoxCPM2 uses ~8.2 GiB VRAM steady-state (~10 GiB peak during load) and ~3.6 GB RSS. Cold daemon startup takes ~36–62 s on RX 7800 XT; warm streaming reaches 0.1–0.35 s time-to-first-audio.
 - **Weights & voice clips not bundled:** Model weights (`openbmb/VoxCPM2`) and reference `.wav` clips must be downloaded or generated locally (see [`voices/README.md`](voices/README.md)).
 - **ROCm-first tuning:** CUDA GPUs work through PyTorch/VoxCPM2, but only AMD ROCm (`gfx1101`) is benchmarked here; `MIOPEN_FIND_MODE` and `TORCH_ROCM_AOTRITON_ENABLE_EXPERIMENTAL` in the systemd unit are ROCm-specific.
-- **Benchmark scope:** `eval/RESULTS.md` reports Whisper WER on 16- and 64-sentence corpora (intelligibility proxy, not a blind human MOS naturalness evaluation).
+- **Benchmark scope:** `eval/RESULTS.md` reports Whisper WER (word error rate) on 16- and 64-sentence corpora as an intelligibility proxy, not a blind human MOS (Mean Opinion Score) naturalness evaluation.
 
 ## Development & verification
 
@@ -187,12 +187,12 @@ python3 -B -m py_compile bin/gpu-tts src/gpu_tts/*.py tests/*.py eval/*.py
 - **Slow model load under cgroup memory throttling:** Keep `MemoryHigh=infinity` and enforce a hard `MemoryMax=12G`; low `MemoryHigh` throttles page cache and doubles load time.
 - **Need VRAM back immediately:** Run `gpu-tts stop` or `gpu-tts hold "reason"`.
 
-## Field notes & workshop
+## Further reading
 
-- **[ROCm Local TTS & VRAM](https://lennertvhoy.github.io/Lenny_Guides/local-ai/rocm-local-tts-and-vram/)** — deep dive on resizing VoxCPM2's static KV cache from 8192 to 1024, cgroup memory traps, and VRAM admission guards in *Lenny Guides*.
-- **[Open Engineering Workshop](https://lennertvhoy.github.io/)** — field manual, interactive labs, and companion Linux/local-AI tools.
+- **[ROCm Local TTS & VRAM](https://lennertvhoy.github.io/Lenny_Guides/local-ai/rocm-local-tts-and-vram/):** deep dive on resizing VoxCPM2's static KV cache from 8192 to 1024, cgroup memory traps, and VRAM admission guards in *Lenny Guides*.
+- **[lennertvhoy.github.io](https://lennertvhoy.github.io/):** guides, interactive labs, and companion Linux/local-AI tools.
 
 ## License & Attribution
 
-- Repository code: **MIT License** — see [`LICENSE`](LICENSE).
+- Repository code: **MIT License** (see [`LICENSE`](LICENSE)).
 - Default TTS model weights: **OpenBMB VoxCPM2** (**Apache-2.0**), downloaded separately from Hugging Face (`openbmb/VoxCPM2`).

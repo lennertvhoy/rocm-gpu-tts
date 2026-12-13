@@ -29,10 +29,10 @@ Input starting with `<speak` or `<?xml` is parsed as XML. Unknown tags are ignor
 
 These shorthands work both in plain text and inside `<speak>...</speak>`:
 
-- `[pauze 2]` / `[pause 800ms]` — inserts silence (seconds by default, or `ms`)
-- `[hoofdstuk Title]` / `[chapter Title]` / `[mark Title]` — chapter marker for `tts-render`
-- Blank line — paragraph break (`daemon.gap_paragraph`, default `0.55 s`)
-- Lines starting with `#` — comments in script files rendered by `tts-render` (disable with `--keep-comments`)
+- `[pauze 2]` / `[pause 800ms]`: inserts silence (seconds by default, or `ms`)
+- `[hoofdstuk Title]` / `[chapter Title]` / `[mark Title]`: chapter marker for `tts-render`
+- Blank line: paragraph break (`daemon.gap_paragraph`, default `0.55 s`)
+- Lines starting with `#`: comments in script files rendered by `tts-render` (disable with `--keep-comments`)
 
 ---
 

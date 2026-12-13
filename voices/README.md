@@ -3,9 +3,9 @@
 Reference voices live in `${XDG_DATA_HOME:-~/.local/share}/rocm-gpu-tts/voices/` (or `$ROCM_GPU_TTS_VOICES_DIR`).
 Each voice consists of up to three files sharing a stem `<name>`:
 
-- `<name>.wav` — 5–15 seconds of clean 48 kHz mono s16le reference speech (required)
-- `<name>.txt` — exact transcript of the clip (optional; enables VoxCPM2's more stable reference+continuation prompt cache)
-- `<name>.json` — metadata and calibrated output `gain` (created automatically by `gpu-tts voice-add` / `gpu-tts calibrate`)
+- `<name>.wav`: 5–15 seconds of clean 48 kHz mono s16le reference speech (required)
+- `<name>.txt`: exact transcript of the clip (optional; enables VoxCPM2's more stable reference+continuation prompt cache)
+- `<name>.json`: metadata and calibrated output `gain` (created automatically by `gpu-tts voice-add` / `gpu-tts calibrate`)
 
 No `.wav` audio files are committed to this repository. You can either:
 
