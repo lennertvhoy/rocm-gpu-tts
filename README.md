@@ -2,8 +2,6 @@
 
 A socket-activated local neural text-to-speech daemon for Linux (AMD ROCm / CUDA) powered by **OpenBMB VoxCPM2 (2B, 48 kHz)**, paired with a ~20 ms stdlib-only CLI client, a **SpeechML** markup & Dutch/English normalizer, chaptered long-form audio rendering (`tts-render`), and a RAM/VRAM admission guard.
 
-[Open Engineering Workshop](https://lennertvhoy.github.io/) · [Field Guide: ROCm Local TTS & VRAM](https://lennertvhoy.github.io/Lenny_Guides/local-ai/rocm-local-tts-and-vram/)
-
 ## Highlights
 
 - **Fast local neural TTS on AMD ROCm:** ~0.4 RTF (2.5× faster than real time) and **0.1–0.35 s time-to-first-audio** streaming on an AMD Radeon RX 7800 XT (16 GB, `gfx1101`), achieved by resizing VoxCPM2's static KV cache from 8192 to 1024 positions (~2.6× speedup).
