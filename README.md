@@ -2,6 +2,8 @@
 
 A socket-activated local neural text-to-speech daemon for Linux (AMD ROCm / CUDA) powered by **OpenBMB VoxCPM2 (2B, 48 kHz)**, paired with a ~20 ms stdlib-only CLI client, a **SpeechML** markup & Dutch/English normalizer, chaptered long-form audio rendering (`tts-render`), and a RAM/VRAM admission guard.
 
+[Open Engineering Workshop](https://lennertvhoy.github.io/) · [Field Guide: ROCm Local TTS & VRAM](https://lennertvhoy.github.io/Lenny_Guides/local-ai/rocm-local-tts-and-vram/)
+
 ## Highlights
 
 - **Fast local neural TTS on AMD ROCm:** ~0.4 RTF (2.5× faster than real time) and **0.1–0.35 s time-to-first-audio** streaming on an AMD Radeon RX 7800 XT (16 GB, `gfx1101`), achieved by resizing VoxCPM2's static KV cache from 8192 to 1024 positions (~2.6× speedup).
@@ -186,6 +188,11 @@ python3 -B -m py_compile bin/gpu-tts src/gpu_tts/*.py tests/*.py eval/*.py
 - **Small `/tmp` tmpfs errors (`Disk quota exceeded` / `ENOSPC`):** Keep `TMPDIR`, `TORCHINDUCTOR_CACHE_DIR`, and `TRITON_CACHE_DIR` on persistent storage (configured in [`systemd/rocm-gpu-tts.service`](systemd/rocm-gpu-tts.service)).
 - **Slow model load under cgroup memory throttling:** Keep `MemoryHigh=infinity` and enforce a hard `MemoryMax=12G`; low `MemoryHigh` throttles page cache and doubles load time.
 - **Need VRAM back immediately:** Run `gpu-tts stop` or `gpu-tts hold "reason"`.
+
+## Field notes & workshop
+
+- **[ROCm Local TTS & VRAM](https://lennertvhoy.github.io/Lenny_Guides/local-ai/rocm-local-tts-and-vram/)** — deep dive on resizing VoxCPM2's static KV cache from 8192 to 1024, cgroup memory traps, and VRAM admission guards in *Lenny Guides*.
+- **[Open Engineering Workshop](https://lennertvhoy.github.io/)** — field manual, interactive labs, and companion Linux/local-AI tools.
 
 ## License & Attribution
 
