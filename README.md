@@ -1,6 +1,6 @@
 # rocm-gpu-tts
 
-Local neural text-to-speech on Linux creates an awkward trade-off: keeping a multi-gigabyte model resident burns 8 to 10 GiB of GPU VRAM all day, while loading it from scratch on every command adds a 40-second cold start. `rocm-gpu-tts` resolves this with a `systemd` socket-activated daemon for **OpenBMB VoxCPM2 (2B, 48 kHz)** on AMD ROCm or CUDA, paired with a ~20 ms stdlib-only CLI client, a **SpeechML** Dutch/English normalizer, chaptered long-form rendering (`tts-render`), and a RAM/VRAM admission guard that unloads the model automatically when idle or when the GPU is needed elsewhere.
+Local neural text-to-speech on Linux creates an awkward trade-off: keeping a multi-gigabyte model resident burns 8 to 10 GiB of GPU VRAM all day, while loading it from scratch on every command adds a 40-second cold start. `rocm-gpu-tts` solves this by running **OpenBMB VoxCPM2 (2B, 48 kHz)** inside an on-demand `systemd` socket-activated daemon on AMD ROCm or NVIDIA CUDA, unloading the model automatically when idle or when the GPU is needed elsewhere. It pairs that daemon with a ~20 ms stdlib-only CLI client, a **SpeechML** Dutch/English normalizer, chaptered long-form rendering (`tts-render`), and a RAM/VRAM admission guard.
 
 ## Highlights
 
@@ -37,7 +37,7 @@ mkdir -p ~/.local/share/rocm-gpu-tts
 python3 -m venv ~/.local/share/rocm-gpu-tts/venv
 source ~/.local/share/rocm-gpu-tts/venv/bin/activate
 
-# Install PyTorch for AMD ROCm (adjust index URL for your ROCm version or use CUDA wheels)
+# Install PyTorch for AMD ROCm (for other ROCm/CUDA versions, pick the wheel URL at https://pytorch.org/get-started/locally/)
 pip install torch torchaudio --index-url https://download.pytorch.org/whl/rocm7.2
 
 # Install rocm-gpu-tts with daemon dependencies (use `pip install ".[daemon]"` if you plan to move or delete the clone)
@@ -55,7 +55,13 @@ HF_HUB_OFFLINE=0 \
 
 ### 3. Add reference voices & optional systemd socket activation
 
-See [`voices/README.md`](voices/README.md) to generate synthetic reference voices (`python eval/make_voices.py`) or register a clean 5–15 s clip with `gpu-tts voice-add`.
+Before calling named voices like `nl-female` in Step 4, register at least one reference voice. Otherwise the GPU backend has no voice clip for that name and falls back to Edge or Piper (if installed). Follow [`voices/README.md`](voices/README.md) to generate synthetic reference voices (`python eval/make_voices.py`), or register a clean 5–15 s WAV clip directly:
+
+```bash
+gpu-tts voice-add nl-female /path/to/dutch-clip.wav --lang nl --note "Dutch female"
+```
+
+Then optionally enable `systemd` user socket activation so the daemon loads on demand:
 
 ```bash
 mkdir -p ~/.config/systemd/user

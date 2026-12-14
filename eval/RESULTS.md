@@ -1,7 +1,7 @@
 # Evaluation Log
 
 Method: synthesize a fixed corpus per engine, transcribe the audio with Whisper `large-v3-turbo` (GPU), and compute the word error
-rate (WER) against the input text after normalising numbers and the `"kjoebit"` phonetic respelling (`score.py` / `score2.py`).
+rate (WER) against the input text after normalising numbers and `"kjoebit"` (Dutch phonetic respelling of "qubit") (`score.py` / `score2.py`).
 WER measures intelligibility only, not naturalness.
 
 Corpora:
